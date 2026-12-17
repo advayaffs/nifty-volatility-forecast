@@ -1,0 +1,7 @@
+Share of the session's variance by 15-minute block (even split = 4%)
+9:15 17.2  9:30 6.3  9:45 5.1  10:00 3.9  10:15 3.6  10:30 3.2  10:45 2.9  11:00 2.8  11:15 2.5  11:30 2.4  11:45 2.4  12:00 2.7  12:15 3.1  12:30 3.7  12:45 3.0  13:00 3.0  13:15 2.8  13:30 3.2  13:45 3.0  14:00 3.7  14:15 3.2  14:30 3.6  14:45 3.4  15:00 7.6  15:15 1.7
+first 15 minutes 17.2% | first hour 32.5% | last hour 16.3%
+
+NIFTYBEES: first three candles' volume as a share of the previous day's total
+  5-minute candles: median 8.2%, middle 80% of days 4.4% to 17.4%, reached 80% on 0.1% of 1418 days; rank correlation with the day's volume 0.78
+  15-minute candles: median 18.1%, middle 80% of days 10.2% to 37.0%, reached 80% on 0.8% of 1418 days; rank correlation with the day's volume 0.85

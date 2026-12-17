@@ -1,0 +1,27 @@
+
+NIFTY: 1355 usable days, 855 out of sample, 22 Mar 2023 to 06 Oct 2026
+                 QLIKE t of 1-minute + VIX
+Rescaled VIX    0.3804               -1.74
+Range           0.3648               -0.93
+1-minute        0.3603               -0.79
+Range + VIX     0.3467                -0.8
+1-minute + VIX  0.3440                    
+1-minute vs range, no VIX: t = -0.92
+
+SENSEX: 1355 usable days, 855 out of sample, 22 Mar 2023 to 06 Oct 2026
+                 QLIKE t of 1-minute + VIX
+Rescaled VIX    0.4044               -1.93
+Range           0.3789               -0.61
+1-minute        0.3743               -0.39
+Range + VIX     0.3698               -0.87
+1-minute + VIX  0.3661                    
+1-minute vs range, no VIX: t = -1.01
+
+BANKNIFTY: 1354 usable days, 854 out of sample, 23 Mar 2023 to 06 Oct 2026
+                 QLIKE t of 1-minute + VIX
+Rescaled VIX    0.3150               -2.04
+Range           0.3248               -2.13
+1-minute        0.3185               -2.19
+Range + VIX     0.3003               -1.16
+1-minute + VIX  0.2942                    
+1-minute vs range, no VIX: t = -0.92
