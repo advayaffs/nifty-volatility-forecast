@@ -1,4 +1,48 @@
-# Does past volatility add anything to India VIX?
+# Forecasting Nifty volatility, from tomorrow down to the next 15 minutes
+
+Three studies, each tested only on days the model had not seen:
+
+1. **The rest of today** (below): every 15 minutes, how much will Nifty still move before the close? Error is 27 to 34% lower than live India VIX.
+2. **Tomorrow:** past volatility plus India VIX beats VIX alone by 8%.
+3. **One-minute follow-ups:** big moves are a coin flip, and the first 15 minutes hold 17% of the day's variance.
+
+## The rest of today
+
+**Question.** At 11:00 on expiry day, an option's value depends on how much the index will move before 15:30. Can that be forecast better than by reading India VIX?
+
+**Answer.** Yes. Adding what has already happened today cut the error by 27% on Nifty, 34% on Sensex and 31% on Bank Nifty, over 59,041 forecasts between March 2023 and October 2026.
+
+| QLIKE (lower is better) | Nifty | Sensex | Bank Nifty |
+|---|---:|---:|---:|
+| Past days only | 0.245 | 0.237 | 0.233 |
+| India VIX at that minute | 0.224 | 0.233 | 0.236 |
+| Past days + VIX | 0.216 | 0.223 | 0.217 |
+| Today so far | 0.174 | 0.157 | 0.176 |
+| **Everything** | **0.163** | **0.153** | **0.163** |
+| t-statistic, Everything against VIX | -3.6 | -5.3 | -5.0 |
+| 80% closing range held | 79.4% | 79.6% | 79.7% |
+
+Open `docs/index.html` in a browser to replay 40 real days.
+
+**What did not work**
+
+- In 2026 the model only matched VIX on Nifty (0.240 against 0.239).
+- At 15:00 it adds nothing. The best gains, 35 to 40%, come around midday.
+- Closing ranges improved by only 2 to 3%. Better variance forecasts help less when the direction of the close is random.
+- On Sensex, adding VIX and past days to today's movement was not a significant gain (t = -1.1).
+
+**Method.** For each of 23 times of day, a separate regression predicts the log of the variance left in the session. Inputs are the past day, week and month, the overnight gap, variance so far today, variance in the last 30 minutes, and India VIX at that minute. Each is refitted every 21 days on earlier days only, after a first 500 days of training. VIX gets the same treatment, so it is not penalised for its 30-day horizon or for the time of day. Forecasts on the same day are related, so the test uses one average error per day.
+
+**Checks.** A test changes all prices after 11:45 on one day and confirms that no earlier forecast moves. The result holds with test lags up to 60 days, without the worst 1% of days, and under a squared-log loss. These are in `results/check_rest_of_day.txt`.
+
+```bash
+python rest_of_day.py --data FOLDER
+python check_rest_of_day.py --data FOLDER
+```
+
+**Limitation for traders.** NSE settles index options on an average of the last 30 minutes, while this study uses the final minute. Option prices and costs are not modelled.
+
+## Tomorrow: does past volatility add anything to India VIX?
 
 **Question.** India VIX is the options market's own volatility forecast. Can a simple model built on past Nifty prices improve it for the next day?
 
@@ -6,7 +50,7 @@
 
 ![Average forecast error by model](forecast_error.png)
 
-## Results
+### Results
 
 Lower is better for QLIKE and the interval score. The t-statistic compares HAR + VIX with each model; below -1.96 means HAR + VIX is better at the 5% level.
 
@@ -31,7 +75,7 @@ Lower is better for QLIKE and the interval score. The t-statistic compares HAR +
 - With squared daily returns as the target, HAR + VIX still comes first (t = -2.1 against rescaled VIX, -2.6 against HAR).
 - VIX-implied variance averaged 1.15 times realised variance, so raw VIX runs high.
 
-## Method
+### Method
 
 - **Target:** overnight return squared plus the Garman-Klass range estimate for the session.
 - **HAR:** regress log variance on its past day, week and month averages (Corsi, 2009).
@@ -51,7 +95,7 @@ python robustness.py       # the squared-return check
 python chart.py
 ```
 
-## Part 2: 2.66 million one-minute bars
+## One-minute follow-ups: 2.66 million bars
 
 I collected one-minute bars for Nifty, Sensex, Bank Nifty, India VIX and the NIFTYBEES fund from January 2021 to October 2026. They answer three follow-up questions.
 
@@ -90,7 +134,7 @@ python forecast_today.py --add 2026-12-18 OPEN HIGH LOW CLOSE VIX
 
 ## Limitations
 
-- Part 1 uses daily ranges, a noisier measure of volatility than one-minute data.
+- The next-day study uses daily ranges, a noisier measure of volatility than one-minute data.
 - India VIX looks 30 days ahead, so using it for one day is a stretch that the regression only partly corrects.
 - Prices come from a [community copy](https://github.com/BennyThadikaran/eod2_data) of NSE daily reports. They are downloaded, not stored here.
 - A better volatility forecast is not a trading profit. Option costs are not modelled.

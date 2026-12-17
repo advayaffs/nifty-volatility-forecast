@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nifty rest of day</title>
+<meta name="claude:search" content="A replay of out-of-sample forecasts for how far the Nifty index will move before the close. Pick a day, drag through the session and watch the 80% range narrow, compared with a range built from India VIX. Deep blue page with a large chart.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#0a2540;--deep:#071a2e;--sky:#8fd3ff;--pink:#ff5c8a;--soft:#b9cde0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:#fff;font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1040px;margin:auto;padding:28px 18px}
+h1{font-weight:300;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px}h2{font-weight:500;font-size:26px;line-height:1.15;margin:0 0 10px}
+p{max-width:66ch;margin:0 0 12px}a{color:var(--sky)}
+button,select{font:500 16px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--sky);background:var(--deep);color:#fff;padding:6px 14px}
+button{background:var(--sky);color:var(--deep);cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}.ctl select{flex:1 1 200px}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink);margin:0}
+#cone{width:100%;height:clamp(280px,46vw,440px);display:block}#say{font-size:18px;min-height:56px;margin:4px 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft)}.key i{display:inline-block;width:18px;height:4px;margin-right:6px;vertical-align:middle}
+</style>
+<main><div class="in">
+<h1>How far will Nifty move before the close?</h1>
+<p>Every 15 minutes, this model forecasts the range Nifty should close in, four times out of five. Drag through a real day to watch it narrow.</p>
+<div class="ctl"><select id="day" aria-label="Trading day"></select><button id="play">Play</button></div>
+<svg id="cone" role="img" aria-label="Nifty's path and the forecast closing range"></svg>
+<input id="t" type="range" min="0" max="22" value="4" aria-label="Time of day">
+<p id="say" aria-live="polite"></p>
+<div class="key"><span><i style="background:#fff"></i>Nifty, % from open</span><span><i style="background:var(--sky)"></i>Model's 80% range</span><span><i style="background:var(--pink)"></i>Range from India VIX alone</span></div>
+</div></main>
+<style>
+#why{background:var(--deep)}.b{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;font-size:14px;line-height:1.35}.b div{height:13px;background:var(--sky);border-radius:2px}.b.n div{background:var(--pink)}
+.big{font-weight:300;font-size:clamp(48px,11vw,96px);line-height:1;color:var(--sky)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+</style>
+<section id="why"><div class="in two">
+<div><div class="big">27%</div><h2>less forecast error than live India VIX</h2>
+<p>Measured on 19,688 Nifty forecasts over 856 days the model had not seen, from March 2023 to October 2026 (t = −3.6). The same design cut error by 34% on Sensex and 31% on Bank Nifty.</p>
+<p>The gain comes from watching today. VIX looks 30 days ahead, while the model also sees how much Nifty has already moved this morning.</p></div>
+<div><h2>Error saved, by time of day</h2><div id="bars"></div></div>
+</div></section>
+<section><div class="in two">
+<div><h2>How it works</h2><p>At each time of day, a separate regression predicts the variance left in the session. It uses the past day, week and month, the overnight gap, today's movement so far, the last 30 minutes, and India VIX at that minute.</p><p>It retrains every 21 days using only earlier days.</p></div>
+<div><h2>Where it falls short</h2><p>In 2026 it only matched VIX. From 15:00 it adds nothing. The closing ranges improved by just 3%, because the direction of the close stays random.</p><p>A better forecast is not a trading profit. This is research, not investment advice.</p></div>
+</div></section>
+<script>
+{
+const D=/*DATA*/,$=i=>document.getElementById(i),N='http://www.w3.org/2000/svg';
+const clock=k=>{const m=555+15*k;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},pc=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2)+'%';
+$('day').innerHTML=D.days.map((d,i)=>`<option value="${i}">${d.d}${d.w?' (one of VIX’s 10 worst days)':''}</option>`).join('');
+$('day').value=Math.max(0,D.days.findIndex(d=>d.d==='04 Jun 2024'));
+$('bars').innerHTML=D.bars.map(([t,v])=>`<div class="b ${v<0?'n':''}"><span>${t}</span><span><div style="width:${Math.abs(v)/42*100}%"></div></span><span>${v<0?'−':''}${Math.abs(v).toFixed(0)}%</span></div>`).join('');
+function draw(){
+  const d=D.days[+$('day').value],k=+$('t').value,s=$('cone'),W=s.clientWidth,H=s.clientHeight,L=60,R=14,T=14,B=30,n=k+1;
+  const all=[...d.p,...d.p.slice(1,24).flatMap((p,i)=>[p+Math.max(d.a[i],d.v[i]),p-Math.max(d.a[i],d.v[i])])],hi=Math.max(...all),lo=Math.min(...all);
+  const x=i=>L+(W-L-R)*i/25,y=v=>T+(H-T-B)*(hi-v)/(hi-lo),p=d.p[n];
+  const cone=(w)=>{let up='',dn='';for(let i=n;i<=25;i++){const f=w*Math.sqrt((i-n)/(25-n));up+=`${i===n?'M':'L'}${x(i)} ${y(p+f)}`;dn=`L${x(i)} ${y(p-f)}`+dn}return up+dn+'Z'};
+  const step=[.1,.2,.25,.5,1,2].find(q=>(hi-lo)/q<7)||2;let g='';
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff22"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="#b9cde0">${pc(v).replace('0%','%')}</text>`;
+  for(const i of W<500?[1,9,17,25]:[1,5,9,13,17,21,25])g+=`<text x="${Math.min(x(i),W-20)}" y="${H-8}" text-anchor="middle" font-size="13" fill="#b9cde0">${clock(i)}</text>`;
+  const line=(a,b)=>d.p.slice(a,b+1).map((v,i)=>`${i?'L':'M'}${x(a+i)} ${y(v)}`).join('');
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  s.innerHTML=g+`<path d="${cone(d.v[k])}" fill="none" stroke="#ff5c8a" stroke-width="2" stroke-dasharray="5 4"/><path d="${cone(d.a[k])}" fill="#8fd3ff" fill-opacity=".28" stroke="#8fd3ff" stroke-width="2"/><path d="${line(n,25)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="${line(0,n)}" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${x(n)}" cy="${y(p)}" r="5" fill="#fff"/><circle cx="${x(25)}" cy="${y(d.p[25])}" r="5" fill="none" stroke="#fff" stroke-width="2"/>`;
+  const mv=Math.abs(d.p[25]-p),ok=mv<=d.a[k];
+  $('say').textContent=`At ${clock(n)}, the model said Nifty would move less than ${d.a[k].toFixed(2)}% by the close. VIX alone said ${d.v[k].toFixed(2)}%. It moved ${mv.toFixed(2)}%, so the model's range ${ok?'held':'missed'}.`;
+}
+let timer=0;const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play'};
+$('day').onchange=()=>{stop();draw()};$('t').oninput=()=>{stop();draw()};
+$('play').onclick=()=>{if(timer)return stop();if(+$('t').value>=22)$('t').value=0;$('play').textContent='Pause';timer=setInterval(()=>{if(+$('t').value>=22)return stop();$('t').value=+$('t').value+1;draw()},450)};
+const ro=new ResizeObserver(draw);ro.observe($('cone'));draw();
+}
+</script></body></html>
